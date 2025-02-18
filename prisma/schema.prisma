@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model DataSource {
+  id        String   @id @default(cuid())
+  name      String
+  type      String   // "postgres", "bigquery", "csv"
+  config    String   // JSON connection config
+  createdAt DateTime @default(now())
+  charts    Chart[]
+  queries   SavedQuery[]
+}
+
+model SavedQuery {
+  id           String     @id @default(cuid())
+  name         String
+  sql          String
+  dataSourceId String
+  dataSource   DataSource @relation(fields: [dataSourceId], references: [id])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  charts       Chart[]
+}
+
+model Chart {
+  id           String      @id @default(cuid())
+  title        String
+  type         String      // "line", "bar", "pie", "area", "scatter"
+  config       String      // JSON chart config (axes, colors, etc)
+  queryId      String?
+  query        SavedQuery? @relation(fields: [queryId], references: [id])
+  dataSourceId String?
+  dataSource   DataSource? @relation(fields: [dataSourceId], references: [id])
+  dashboardId  String?
+  dashboard    Dashboard?  @relation(fields: [dashboardId], references: [id])
+  position     Int         @default(0)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Dashboard {
+  id        String   @id @default(cuid())
+  name      String
+  charts    Chart[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
